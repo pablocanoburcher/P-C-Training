@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Limitless Insurance Group - P&C Training</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-deep: #161311;
+    --bg-page: #1c1916;
+    --bg-card: #242019;
+    --bg-elevated: #2e2a23;
+    --accent-clay: #c17f59;
+    --accent-clay-dim: #a06840;
+    --accent-sage: #8a9a72;
+    --accent-sand: #c4b48a;
+    --accent-rust: #b85c3c;
+    --accent-stone: #7a8b8e;
+    --text-primary: #e5ddd4;
+    --text-secondary: #a59a8e;
+    --text-muted: #7a7168;
+    --border: #332e28;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'DM Sans', system-ui, sans-serif;
+    background: var(--bg-page);
+    color: var(--text-primary);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 24px;
+    -webkit-font-smoothing: antialiased;
+  }
+  .logo {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 0.85em;
+    font-weight: 600;
+    color: var(--accent-clay);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  h1 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 2.4em;
+    font-weight: 700;
+    letter-spacing: -1.5px;
+    margin-bottom: 6px;
+    text-align: center;
+  }
+  .subtitle {
+    color: var(--text-secondary);
+    font-size: 1em;
+    margin-bottom: 40px;
+    text-align: center;
+  }
+  .cards {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    max-width: 720px;
+    width: 100%;
+  }
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 32px 28px;
+    text-decoration: none;
+    color: var(--text-primary);
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  .card:first-child::before { background: linear-gradient(90deg, var(--accent-clay), var(--accent-sand)); }
+  .card:last-child::before { background: linear-gradient(90deg, var(--accent-rust), var(--accent-clay)); }
+  .card:hover { border-color: var(--accent-clay-dim); transform: translateY(-2px); }
+  .card:hover::before { opacity: 1; }
+  .card-icon { font-size: 2em; margin-bottom: 14px; }
+  .card h2 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 1.2em;
+    font-weight: 700;
+    margin-bottom: 8px;
+    letter-spacing: -0.3px;
+  }
+  .card p { font-size: 0.88em; color: var(--text-secondary); line-height: 1.5; margin-bottom: 16px; }
+  .card .link {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 0.82em;
+    font-weight: 600;
+    color: var(--accent-clay);
+    letter-spacing: 0.3px;
+  }
+  .footer {
+    margin-top: 48px;
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 0.78em;
+  }
+  @media (max-width: 600px) {
+    .cards { grid-template-columns: 1fr; }
+    h1 { font-size: 1.8em; }
+  }
+</style>
+</head>
+<body>
+  <div class="logo">Limitless Insurance Group</div>
+  <h1>P&C Training Guides</h1>
+  <div class="subtitle">Internal training materials for the Property & Casualty department</div>
+
+  <div class="cards">
+    <a class="card" href="pc-insurance-guide.html">
+      <div class="card-icon">&#127970;</div>
+      <h2>P&C Comprehensive Guide</h2>
+      <p>Complete overview of Property & Casualty insurance covering auto, homeowners, renters, commercial, umbrella, flood, and specialty lines. Includes terminology, coverage gaps, and 30 trainer questions.</p>
+      <div class="link">Open Guide &rarr;</div>
+    </a>
+    <a class="card" href="auto-insurance-guide.html">
+      <div class="card-icon">&#128663;</div>
+      <h2>Auto Insurance Deep Dive</h2>
+      <p>Advanced guide on how auto coverages stack together, PIP + MedPay coordination, UM/UIM stacking, the claim payout waterfall, and 12 detailed gray-zone scenarios with math breakdowns.</p>
+      <div class="link">Open Guide &rarr;</div>
+    </a>
+  </div>
+
+  <div class="footer">
+    <p>March 2026 &middot; For internal training use</p>
+  </div>
+</body>
+</html>

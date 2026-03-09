@@ -1,0 +1,1024 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Auto Insurance Deep Dive: Coverage Stacking & Gray Zones | Limitless Insurance Group</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-deep: #161311;
+    --bg-page: #1c1916;
+    --bg-card: #242019;
+    --bg-elevated: #2e2a23;
+    --bg-subtle: #363129;
+    --bg-input: #1e1b17;
+    --accent-clay: #c17f59;
+    --accent-clay-dim: #a06840;
+    --accent-sage: #8a9a72;
+    --accent-sand: #c4b48a;
+    --accent-rust: #b85c3c;
+    --accent-stone: #7a8b8e;
+    --accent-plum: #8a7090;
+    --text-primary: #e5ddd4;
+    --text-secondary: #a59a8e;
+    --text-muted: #7a7168;
+    --border: #332e28;
+    --border-light: #3e3930;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'DM Sans', system-ui, sans-serif;
+    background: var(--bg-page);
+    color: var(--text-primary);
+    line-height: 1.65;
+    font-size: 15px;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3, h4, .hero .badge, .toc-item, .section-header h2 {
+    font-family: 'Space Grotesk', system-ui, sans-serif;
+  }
+  a { color: var(--accent-clay); text-decoration: none; }
+  a:hover { color: var(--accent-sand); }
+  strong { color: var(--text-primary); font-weight: 600; }
+  em { color: var(--accent-sand); font-style: italic; }
+
+  /* NAV */
+  .nav-bar {
+    background: var(--bg-deep);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .nav-brand {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 0.88em;
+    color: var(--accent-clay);
+    letter-spacing: -0.3px;
+  }
+  .nav-links { display: flex; gap: 16px; }
+  .nav-links a { font-size: 0.8em; color: var(--text-muted); font-weight: 500; transition: color 0.15s; }
+  .nav-links a:hover { color: var(--text-primary); }
+
+  /* HERO */
+  .hero {
+    background: linear-gradient(160deg, #1a1510 0%, #2a2218 50%, #1e2420 100%);
+    padding: 48px 32px 52px;
+    text-align: center;
+    border-bottom: 3px solid var(--accent-clay-dim);
+    position: relative;
+  }
+  .hero::after {
+    content: '';
+    position: absolute;
+    bottom: -3px; left: 0; right: 0; height: 3px;
+    background: linear-gradient(90deg, var(--accent-rust), var(--accent-clay), var(--accent-sand), var(--accent-sage));
+  }
+  .hero h1 { font-size: 2.6em; font-weight: 700; letter-spacing: -1.5px; margin-bottom: 6px; }
+  .hero .sub { font-size: 1.05em; color: var(--text-secondary); font-weight: 300; max-width: 680px; margin: 0 auto 16px; }
+  .hero .badge {
+    display: inline-block; background: var(--accent-clay-dim); color: var(--text-primary);
+    padding: 6px 20px; border-radius: 4px; font-weight: 600; font-size: 0.78em; letter-spacing: 1.5px; text-transform: uppercase;
+  }
+
+  .container { max-width: 1060px; margin: 0 auto; padding: 0 24px; }
+
+  /* TOC */
+  .toc { background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px; padding: 28px; margin: -28px auto 24px; position: relative; max-width: 1060px; }
+  .toc h2 { font-size: 1.15em; margin-bottom: 14px; color: var(--accent-sand); letter-spacing: -0.5px; }
+  .toc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .toc-item {
+    display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 6px;
+    background: var(--bg-elevated); color: var(--text-secondary); font-weight: 500; font-size: 0.88em;
+    transition: all 0.15s; border: 1px solid transparent;
+  }
+  .toc-item:hover { background: var(--bg-subtle); color: var(--text-primary); border-color: var(--border-light); }
+  .toc-num {
+    width: 26px; height: 26px; border-radius: 4px; background: var(--accent-clay-dim);
+    color: var(--text-primary); display: flex; align-items: center; justify-content: center;
+    font-size: 0.75em; font-weight: 700; flex-shrink: 0;
+  }
+
+  /* SECTIONS */
+  .section { background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px; padding: 32px; margin-bottom: 20px; }
+  .section-header { display: flex; align-items: center; gap: 14px; margin-bottom: 22px; padding-bottom: 16px; border-bottom: 1px solid var(--border); }
+  .section-icon { width: 44px; height: 44px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 1.4em; flex-shrink: 0; }
+  .section-header h2 { font-size: 1.4em; font-weight: 700; color: var(--text-primary); letter-spacing: -0.5px; }
+  .section-header p { font-size: 0.85em; color: var(--text-muted); margin-top: 2px; }
+
+  /* CALLOUTS */
+  .callout { border-radius: 8px; padding: 16px 18px; margin: 18px 0; display: flex; gap: 12px; align-items: flex-start; border: 1px solid; }
+  .callout-icon { font-size: 1.2em; flex-shrink: 0; margin-top: 1px; }
+  .callout-info { background: rgba(122,139,142,0.08); border-color: rgba(122,139,142,0.25); }
+  .callout-warning { background: rgba(196,180,138,0.08); border-color: rgba(196,180,138,0.25); }
+  .callout-danger { background: rgba(184,92,60,0.08); border-color: rgba(184,92,60,0.25); }
+  .callout-success { background: rgba(138,154,114,0.08); border-color: rgba(138,154,114,0.25); }
+  .callout-purple { background: rgba(138,112,144,0.08); border-color: rgba(138,112,144,0.25); }
+  .callout h4 { font-family: 'Space Grotesk', sans-serif; font-weight: 600; margin-bottom: 4px; font-size: 0.95em; }
+  .callout p { font-size: 0.9em; line-height: 1.6; color: var(--text-secondary); }
+
+  /* TABLES */
+  .table-wrap { overflow-x: auto; margin: 18px 0; border-radius: 8px; border: 1px solid var(--border); }
+  table { width: 100%; border-collapse: collapse; }
+  th { background: var(--bg-elevated); color: var(--accent-sand); padding: 10px 14px; text-align: left; font-weight: 600; font-size: 0.82em; font-family: 'Space Grotesk', sans-serif; letter-spacing: 0.3px; border-bottom: 1px solid var(--border); }
+  td { padding: 10px 14px; border-bottom: 1px solid var(--border); font-size: 0.88em; color: var(--text-secondary); }
+  tr:nth-child(even) { background: rgba(255,255,255,0.015); }
+  tr:hover { background: rgba(193,127,89,0.04); }
+
+  /* TWO COL */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin: 16px 0; }
+  .two-col > div h4 { margin-bottom: 8px; color: var(--accent-sand); font-family: 'Space Grotesk', sans-serif; font-size: 0.95em; }
+  .two-col > div p { font-size: 0.9em; color: var(--text-secondary); }
+
+  /* CASE BOXES */
+  .case-box { border-radius: 10px; margin: 20px 0; overflow: hidden; border: 1px solid var(--border); transition: all 0.15s; }
+  .case-box:hover { border-color: var(--border-light); }
+  .case-header {
+    background: var(--bg-elevated); color: var(--text-primary);
+    padding: 14px 20px; display: flex; align-items: center; gap: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  .case-number {
+    width: 36px; height: 36px; border-radius: 6px; background: var(--accent-clay-dim); color: var(--text-primary);
+    display: flex; align-items: center; justify-content: center; font-size: 0.95em; font-weight: 800; flex-shrink: 0;
+    font-family: 'Space Grotesk', sans-serif;
+  }
+  .case-header h3 { font-family: 'Space Grotesk', sans-serif; font-size: 1.02em; font-weight: 600; }
+  .case-tag {
+    background: var(--bg-subtle); color: var(--text-muted);
+    padding: 2px 10px; border-radius: 3px; font-size: 0.68em; font-weight: 600;
+    margin-left: auto; white-space: nowrap; font-family: 'Space Grotesk', sans-serif; letter-spacing: 0.5px;
+  }
+  .case-body { padding: 20px; }
+  .case-body h4 { color: var(--accent-sand); font-family: 'Space Grotesk', sans-serif; font-size: 0.92em; margin: 14px 0 6px; }
+  .case-body h4:first-child { margin-top: 0; }
+  .case-body > p { font-size: 0.9em; color: var(--text-secondary); }
+
+  /* OUTCOME */
+  .outcome { margin-top: 14px; border-radius: 8px; padding: 14px 16px; display: flex; gap: 10px; align-items: flex-start; border: 1px solid; }
+  .outcome-covered { background: rgba(138,154,114,0.08); border-color: rgba(138,154,114,0.2); }
+  .outcome-denied { background: rgba(184,92,60,0.08); border-color: rgba(184,92,60,0.2); }
+  .outcome-partial { background: rgba(196,180,138,0.08); border-color: rgba(196,180,138,0.2); }
+  .outcome-gray { background: rgba(138,112,144,0.08); border-color: rgba(138,112,144,0.2); }
+  .outcome-icon { font-size: 1.1em; flex-shrink: 0; }
+  .outcome h5 { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 0.88em; margin-bottom: 3px; }
+  .outcome p { font-size: 0.85em; line-height: 1.55; color: var(--text-secondary); }
+
+  /* MATH BOX */
+  .math-box {
+    background: var(--bg-deep); border: 1px solid var(--border); border-radius: 8px;
+    padding: 14px 18px; margin: 12px 0; font-family: 'DM Sans', monospace; font-size: 0.88em; line-height: 1.75;
+  }
+  .math-box .label { color: var(--text-muted); font-size: 0.85em; }
+  .math-box .amount { font-weight: 700; color: var(--text-primary); }
+  .math-box .total { font-weight: 800; color: var(--accent-rust); font-size: 1.02em; border-top: 1px solid var(--border); padding-top: 8px; margin-top: 8px; }
+  .math-box .covered { color: var(--accent-sage); font-weight: 700; }
+  .math-box .oop { color: var(--accent-rust); font-weight: 700; }
+
+  /* LAYER STACK */
+  .layer-stack { margin: 18px 0; max-width: 580px; }
+  .layer {
+    padding: 12px 18px; text-align: center; font-weight: 600; font-size: 0.88em;
+    border: 1px solid rgba(255,255,255,0.08); position: relative;
+  }
+  .layer:first-child { border-radius: 8px 8px 0 0; }
+  .layer:last-child { border-radius: 0 0 8px 8px; }
+  .layer .layer-label { font-size: 0.75em; font-weight: 400; opacity: 0.8; display: block; }
+
+  /* FLOW */
+  .flow { display: flex; align-items: center; justify-content: center; gap: 5px; margin: 20px 0; flex-wrap: wrap; }
+  .flow-step {
+    background: var(--bg-elevated); border: 1px solid var(--border-light); border-radius: 8px;
+    padding: 10px 13px; text-align: center; min-width: 110px;
+  }
+  .flow-step .step-icon { font-size: 1.15em; margin-bottom: 3px; }
+  .flow-step .step-label { font-size: 0.75em; font-weight: 600; color: var(--text-secondary); font-family: 'Space Grotesk', sans-serif; }
+  .flow-arrow { font-size: 1.1em; color: var(--accent-clay-dim); font-weight: 700; }
+
+  /* TAGS */
+  .tag { display: inline-block; padding: 2px 8px; border-radius: 3px; font-size: 0.72em; font-weight: 600; font-family: 'Space Grotesk', sans-serif; letter-spacing: 0.3px; }
+  .tag-pays { background: rgba(138,154,114,0.15); color: var(--accent-sage); }
+  .tag-no { background: rgba(184,92,60,0.15); color: var(--accent-rust); }
+  .tag-maybe { background: rgba(196,180,138,0.15); color: var(--accent-sand); }
+  .tag-gray { background: rgba(138,112,144,0.15); color: var(--accent-plum); }
+
+  /* SEPARATOR */
+  .separator { text-align: center; margin: 36px 0 20px; position: relative; }
+  .separator::before { content: ''; position: absolute; top: 50%; left: 0; right: 0; height: 1px; background: var(--border); }
+  .separator span {
+    background: var(--bg-page); padding: 0 20px; position: relative;
+    font-family: 'Space Grotesk', sans-serif; font-size: 1.3em; font-weight: 700; color: var(--accent-sand);
+  }
+
+  .footer {
+    text-align: center; padding: 28px 20px; color: var(--text-muted); font-size: 0.8em;
+    border-top: 1px solid var(--border); margin-top: 8px;
+  }
+
+  @media (max-width: 768px) {
+    .hero h1 { font-size: 1.8em; }
+    .section { padding: 22px 18px; }
+    .toc-grid, .two-col { grid-template-columns: 1fr; }
+    .flow { flex-direction: column; }
+    .flow-arrow { transform: rotate(90deg); }
+    .nav-links { display: none; }
+  }
+  @media print {
+    body { background: #fff; color: #222; }
+    .section { break-inside: avoid; border: 1px solid #ccc; }
+    .nav-bar { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="nav-bar">
+  <div class="nav-brand">Limitless Insurance Group</div>
+  <div class="nav-links">
+    <a href="#s1">Coverage Map</a>
+    <a href="#s4">PIP + MedPay</a>
+    <a href="#s6">Stacking</a>
+    <a href="#s8">Gray Zones</a>
+    <a href="#s10">Cheat Sheets</a>
+    <a href="pc-insurance-guide.html">&larr; P&C Guide</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <h1>Auto Insurance Deep Dive</h1>
+  <div class="sub">How coverages stack together, complement each other, and the tricky gray zones every P&C agent must understand</div>
+  <div class="badge">Limitless Insurance Group &mdash; P&C Department</div>
+</div>
+
+<!-- TOC -->
+<div class="container">
+<div class="toc">
+  <h2>Guide Contents</h2>
+  <div class="toc-grid">
+    <a class="toc-item" href="#s1"><div class="toc-num">1</div> The Coverage Map: All Auto Coverages</a>
+    <a class="toc-item" href="#s2"><div class="toc-num">2</div> How Coverages Stack Together</a>
+    <a class="toc-item" href="#s3"><div class="toc-num">3</div> Coverage Combinations for Full Protection</a>
+    <a class="toc-item" href="#s4"><div class="toc-num">4</div> PIP + MedPay + Health Insurance</a>
+    <a class="toc-item" href="#s5"><div class="toc-num">5</div> UM/UIM: Most Misunderstood Coverage</a>
+    <a class="toc-item" href="#s6"><div class="toc-num">6</div> Stacking vs. Non-Stacking Explained</a>
+    <a class="toc-item" href="#s7"><div class="toc-num">7</div> The Claim Payout Waterfall</a>
+    <a class="toc-item" href="#s8"><div class="toc-num">8</div> 12 Gray-Zone Scenarios</a>
+    <a class="toc-item" href="#s9"><div class="toc-num">9</div> Common Mistakes Agents Make</a>
+    <a class="toc-item" href="#s10"><div class="toc-num">10</div> Quick-Reference Cheat Sheets</a>
+  </div>
+</div>
+
+<!-- SECTION 1 -->
+<div class="section" id="s1">
+  <div class="section-header">
+    <div class="section-icon" style="background:rgba(122,139,142,0.12); color:var(--accent-stone);">&#128663;</div>
+    <div>
+      <h2>1. The Coverage Map: Every Auto Coverage</h2>
+      <p>Before understanding how coverages interact, know exactly what each one does</p>
+    </div>
+  </div>
+
+  <p>An auto policy is not one product. It's a <strong>bundle of separate coverages</strong>, each designed to address a different financial risk. Think of it like a toolbox: each tool handles a specific job, and the right combination means you're prepared for any situation.</p>
+
+  <div class="table-wrap">
+    <table>
+      <tr><th>Coverage</th><th>Who/What It Protects</th><th>Pays For</th><th>Fault?</th><th>FL Status</th></tr>
+      <tr><td><strong>Bodily Injury (BI)</strong></td><td>Other people you injure</td><td>Medical bills, lost wages, pain & suffering, funeral</td><td>At fault only</td><td>Required (10/20)</td></tr>
+      <tr><td><strong>Property Damage (PD)</strong></td><td>Other people's property</td><td>Vehicle repair, fences, buildings, guardrails</td><td>At fault only</td><td>Required ($10K)</td></tr>
+      <tr><td><strong>PIP</strong></td><td>You + passengers</td><td>Medical (80%), lost wages (60%), funeral ($5K)</td><td>No-fault</td><td>Required ($10K)</td></tr>
+      <tr><td><strong>MedPay</strong></td><td>You + passengers</td><td>Medical and funeral expenses only</td><td>No-fault</td><td>Optional</td></tr>
+      <tr><td><strong>Uninsured (UM)</strong></td><td>You + passengers</td><td>Medical, wages, pain & suffering (hit by uninsured)</td><td>Other at fault</td><td>Optional</td></tr>
+      <tr><td><strong>Underinsured (UIM)</strong></td><td>You + passengers</td><td>Same as UM, fills gap when other driver has insufficient coverage</td><td>Other at fault</td><td>Optional</td></tr>
+      <tr><td><strong>Collision</strong></td><td>Your vehicle</td><td>Repair/replacement after collision with car or object</td><td>Regardless</td><td>Optional</td></tr>
+      <tr><td><strong>Comprehensive</strong></td><td>Your vehicle</td><td>Non-collision: theft, weather, animals, vandalism</td><td>N/A</td><td>Optional</td></tr>
+      <tr><td><strong>Gap Insurance</strong></td><td>Your loan/lease</td><td>Difference between ACV payout and remaining loan</td><td>N/A</td><td>Optional</td></tr>
+    </table>
+  </div>
+
+  <div class="callout callout-info">
+    <div class="callout-icon">&#128161;</div>
+    <div>
+      <h4>The Two Directions of Coverage</h4>
+      <p>Every auto coverage points in one of two directions. <strong>Outward (liability)</strong> = pays for damage you cause to others. <strong>Inward (first-party)</strong> = pays for your own injuries and vehicle damage. BI and PD point outward. PIP, MedPay, UM/UIM, Collision, and Comprehensive point inward.</p>
+    </div>
+  </div>
+</div>
+
+<!-- SECTION 2 -->
+<div class="section" id="s2">
+  <div class="section-header">
+    <div class="section-icon" style="background:rgba(138,154,114,0.12); color:var(--accent-sage);">&#128279;</div>
+    <div>
+      <h2>2. How Coverages Stack Together</h2>
+      <p>No single coverage does everything. Here's how they work as a team.</p>
+    </div>
+  </div>
+
+  <p>Auto coverages are designed to <strong>layer on top of each other</strong>. No single coverage protects you from everything. The magic is in the combination.</p>
+
+  <h3 style="margin:18px 0 12px; color:var(--accent-sand); font-family:'Space Grotesk',sans-serif; font-size:1.05em;">When YOU Are Injured (Not at Fault)</h3>
+  <p style="margin-bottom:12px;">Multiple coverages can activate simultaneously, each covering different portions:</p>
+
+  <div class="layer-stack">
+    <div class="layer" style="background: var(--accent-sage); color: #1a1a1a;">
+      UM/UIM Coverage <span class="layer-label">Medical, lost wages, AND pain & suffering. Kicks in when other driver can't pay.</span>
+    </div>
+    <div class="layer" style="background: var(--accent-stone); color: #1a1a1a;">
+      MedPay <span class="layer-label">Supplements PIP. Covers copays, deductibles, amounts PIP doesn't reach. No deductible.</span>
+    </div>
+    <div class="layer" style="background: var(--accent-clay); color: #1a1a1a;">
+      PIP (Florida: $10,000) <span class="layer-label">First to pay. 80% medical, 60% wages. No-fault. Regardless of who caused it.</span>
+    </div>
+    <div class="layer" style="background: var(--bg-subtle); color: var(--text-primary);">
+      At-Fault Driver's BI Liability <span class="layer-label">Their insurance pays for your injuries. This is their policy, not yours.</span>
+    </div>
+  </div>
+
+  <div class="callout callout-success">
+    <div class="callout-icon">&#9989;</div>
+    <div>
+      <h4>Key Insight: These Are NOT Either/Or</h4>
+      <p>In Florida, PIP pays <strong>first</strong> regardless of fault. Then, if the other driver is at fault, you can also claim against their BI. If their BI is too low or they're uninsured, your UM/UIM activates. MedPay pays <strong>on top of</strong> PIP. The coverages complement each other.</p>
+    </div>
+  </div>
+
+  <h3 style="margin:22px 0 12px; color:var(--accent-sand); font-family:'Space Grotesk',sans-serif; font-size:1.05em;">When YOUR VEHICLE Is Damaged</h3>
+
+  <div class="two-col">
+    <div>
+      <h4>If You're At Fault</h4>
+      <p>Your <strong>Collision</strong> pays to repair your car (minus deductible). Other driver's vehicle paid by your PD. If totaled and you owe more than it's worth, <strong>Gap Insurance</strong> covers the difference. <strong>Rental Reimbursement</strong> pays for a rental while in the shop.</p>
+    </div>
+    <div>
+      <h4>If Other Driver Is At Fault</h4>
+      <p>Two options: (1) File against their PD liability (no deductible, but slower), or (2) File under your Collision (faster, you pay deductible; insurer subrogates to recover it). <strong>UMPD</strong> can cover your car if the other driver is uninsured, though Florida's version is limited.</p>
+    </div>
+  </div>
+</div>
+
+<!-- SECTION 3 -->
+<div class="section" id="s3">
+  <div class="section-header">
+    <div class="section-icon" style="background:rgba(196,180,138,0.12); color:var(--accent-sand);">&#128176;</div>
+    <div>
+      <h2>3. Coverage Combinations for Full Protection</h2>
+      <p>Which combinations minimize out-of-pocket exposure?</p>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <tr><th style="width:16%;">Tier</th><th style="width:30%;">Coverages</th><th style="width:22%;">Est. Annual Cost*</th><th>Out-of-Pocket Risk</th></tr>
+      <tr>
+        <td><strong style="color:var(--accent-rust);">Bare Minimum</strong><br><span style="font-size:0.8em; color:var(--text-muted);">FL state min</span></td>
+        <td>BI 10/20, PD $10K, PIP $10K</td>
+        <td>$800 - $1,500/yr</td>
+        <td><strong style="color:var(--accent-rust);">Catastrophic.</strong> No collision, no comp, no UM/UIM. One serious accident = potential bankruptcy.</td>
+      </tr>
+      <tr>
+        <td><strong style="color:var(--accent-sand);">Moderate</strong></td>
+        <td>BI 50/100, PD $50K, PIP $10K, MedPay $5K, UM/UIM 50/100, Collision ($500), Comp ($500)</td>
+        <td>$1,800 - $3,000/yr</td>
+        <td><strong style="color:var(--accent-sand);">Manageable.</strong> Most accidents covered. Still exposed to lawsuits exceeding $100K and gap on newer cars.</td>
+      </tr>
+      <tr>
+        <td><strong style="color:var(--accent-sage);">Full Protection</strong></td>
+        <td>BI 100/300, PD $100K, PIP $10K, MedPay $10K, UM/UIM 100/300, Collision ($500), Comp ($250), Gap, Rental, Umbrella $1M</td>
+        <td>$2,500 - $4,500/yr</td>
+        <td><strong style="color:var(--accent-sage);">Minimal.</strong> Protected against virtually every scenario. Umbrella adds $1M+ above auto limits.</td>
+      </tr>
+    </table>
+  </div>
+  <p style="font-size:0.8em; color:var(--text-muted);">*Varies widely by driver age, location, record, and vehicle.</p>
+
+  <div class="callout callout-info">
+    <div class="callout-icon">&#128161;</div>
+    <div>
+      <h4>The Cost of "Saving Money"</h4>
+      <p>The difference between Bare Minimum and Full Protection might be $1,500-$3,000/year. A single at-fault accident with injuries can cost $100,000-$500,000+. The client is betting $1,500/year against losing their house, savings, and future wages. Help them understand this trade-off clearly.</p>
+    </div>
+  </div>
+</div>
+
+<!-- SECTION 4 -->
+<div class="section" id="s4">
+  <div class="section-header">
+    <div class="section-icon" style="background:rgba(138,112,144,0.12); color:var(--accent-plum);">&#127973;</div>
+    <div>
+      <h2>4. PIP + MedPay + Health Insurance Coordination</h2>
+      <p>The most confusing coverage interaction in Florida auto insurance</p>
+    </div>
+  </div>
+
+  <p>In Florida, three separate sources can pay for your medical bills after an auto accident. Understanding the <strong>order of payment</strong> is one of the trickiest areas in P&C.</p>
+
+  <h3 style="margin:18px 0 10px; color:var(--accent-sand); font-family:'Space Grotesk',sans-serif; font-size:1.05em;">Florida PIP: The Basics</h3>
+
+  <div class="math-box">
+    <span class="label">PIP pays:</span><br>
+    <span class="amount">80%</span> of medical expenses (you pay 20%)<br>
+    <span class="amount">60%</span> of lost wages<br>
+    <span class="amount">$5,000</span> max funeral expenses<br><br>
+    <span class="label">PIP deductible options:</span><br>
+    <span class="amount">$0</span> &mdash; higher premium, no out-of-pocket before PIP pays<br>
+    <span class="amount">$250</span> &mdash; moderate savings<br>
+    <span class="amount">$500</span> &mdash; more savings, more risk<br>
+    <span class="amount">$1,000</span> &mdash; biggest savings, biggest risk
+  </div>
+
+  <div class="callout callout-danger">
+    <div class="callout-icon">&#128680;</div>
+    <div>
+      <h4>The 14-Day Rule (Critical Florida Rule)</h4>
+      <p>You must seek medical treatment within <strong>14 days</strong> of the accident to access the full $10,000 PIP benefit. If you don't, PIP is reduced to $2,500 for non-emergency conditions only. After any accident, tell the client: see a doctor IMMEDIATELY, even if you feel fine.</p>
+    </div>
+  </div>
+
+  <h3 style="margin:20px 0 10px; color:var(--accent-sand); font-family:'Space Grotesk',sans-serif; font-size:1.05em;">Where MedPay Fills PIP's Gaps</h3>
+
+  <div class="table-wrap">
+    <table>
+      <tr><th>Gap Left by PIP</th><th>How MedPay Fills It</th><th>Example</th></tr>
+      <tr><td>Only covers 80% of medical</td><td>MedPay covers remaining 20%</td><td>$12K bill. PIP pays $8K (80%). MedPay covers $2K+ remaining.</td></tr>
+      <tr><td>Has a deductible ($0-$1K)</td><td>MedPay has NO deductible</td><td>Client chose $1K PIP ded. MedPay pays that first $1K.</td></tr>
+      <tr><td>Caps at $10,000 total</td><td>Provides additional coverage above PIP</td><td>$18K bills. PIP pays $10K max. MedPay ($10K) covers $8K remaining.</td></tr>
+      <tr><td>No pain & suffering</td><td>MedPay doesn't either, BUT preserves $ for UM/UIM claims</td><td>With MedPay absorbing medical costs, UM/UIM claim focuses on non-economic damages.</td></tr>
+    </table>
+  </div>
+
+  <h3 style="margin:20px 0 10px; color:var(--accent-sand); font-family:'Space Grotesk',sans-serif; font-size:1.05em;">PIP + Health Insurance: The Coordination Question</h3>
+
+  <div class="two-col">
+    <div>
+      <h4>Option 1: PIP Primary (Default)</h4>
+      <p>PIP pays first up to $10K. Health insurance picks up rest. <strong>Pro:</strong> Protects health insurance rates. <strong>Con:</strong> PIP gets exhausted faster.</p>
+    </div>
+    <div>
+      <h4>Option 2: Health Insurance Primary</h4>
+      <p>Health insurance pays first. PIP covers copays, deductibles, and the 20%. <strong>Pro:</strong> Preserves PIP for lost wages. <strong>Con:</strong> May affect health rates. Lower auto premium.</p>
+    </div>
+  </div>
+
+  <div class="callout callout-purple">
+    <div class="callout-icon">&#128276;</div>
+    <div>
+      <h4>Optimal Strategy for Most Clients</h4>
+      <p>Clients with strong health insurance benefit from <strong>health insurance primary</strong>. Preserves PIP for lost wages (health insurance doesn't cover those) and keeps the 60% wage replacement available. MedPay covers health insurance copays and deductibles. Three-layer approach (Health + PIP + MedPay) minimizes total out-of-pocket.</p>
+    </div>
+  </div>
+</div>
+
+<!-- SECTION 5 -->
+<div class="section" id="s5">
+  <div class="section-header">
+    <div class="section-icon" style="background:rgba(184,92,60,0.12); color:var(--accent-rust);">&#128721;</div>
+    <div>
+      <h2>5. UM/UIM: The Most Misunderstood Coverage</h2>
+      <p>Why every agent should push this coverage hard</p>
+    </div>
+  </div>
+
+  <p>UM/UIM is optional in Florida but arguably the most important protection a driver can carry.</p>
+
+  <h3 style="margin:16px 0 10px; color:var(--accent-sand); font-family:'Space Grotesk',sans-serif; font-size:1.05em;">What UM/UIM Covers (That PIP Doesn't)</h3>
+
+  <div class="table-wrap">
+    <table>
+      <tr><th>Damage Type</th><th>PIP</th><th>MedPay</th><th>UM/UIM</th></tr>
+      <tr><td>Medical expenses</td><td><span class="tag tag-pays">80% up to $10K</span></td><td><span class="tag tag-pays">100% up to limit</span></td><td><span class="tag tag-pays">100% up to limit</span></td></tr>
+      <tr><td>Lost wages</td><td><span class="tag tag-pays">60% up to $10K</span></td><td><span class="tag tag-no">No</span></td><td><span class="tag tag-pays">100% up to limit</span></td></tr>
+      <tr><td>Pain & suffering</td><td><span class="tag tag-no">No</span></td><td><span class="tag tag-no">No</span></td><td><span class="tag tag-pays">Yes</span></td></tr>
+      <tr><td>Long-term disability</td><td><span class="tag tag-no">No</span></td><td><span class="tag tag-no">No</span></td><td><span class="tag tag-pays">Yes</span></td></tr>
+      <tr><td>Scarring / disfigurement</td><td><span class="tag tag-no">No</span></td><td><span class="tag tag-no">No</span></td><td><span class="tag tag-pays">Yes</span></td></tr>
+      <tr><td>Wrongful death</td><td><span class="tag tag-pays">$5K funeral</span></td><td><span class="tag tag-pays">Funeral only</span></td><td><span class="tag tag-pays">Full claim</span></td></tr>
+      <tr><td>Requires other driver at fault?</td><td><span class="tag tag-no">No (no-fault)</span></td><td><span class="tag tag-no">No</span></td><td><span class="tag tag-maybe">Yes</span></td></tr>
+    </table>
+  </div>
+
+  <div class="callout callout-warning">
+    <div class="callout-icon">&#9888;</div>
+    <div>
+      <h4>The "Big Three" That Only UM/UIM Covers</h4>
+      <p>Pain and suffering, long-term disability, and wrongful death are the highest-value components of any serious claim. PIP and MedPay cover NONE of these. Without UM/UIM, a client with a permanent injury could receive $10,000 from PIP and nothing else. With 100/300 UM/UIM, they could recover up to $100,000.</p>
+    </div>
+  </div>
+
+  <h3 style="margin:20px 0 10px; color:var(--accent-sand); font-family:'Space Grotesk',sans-serif; font-size:1.05em;">UM/UIM + At-Fault Driver's Coverage Interaction</h3>
+
+  <div class="math-box">
+    <span class="label">Client has 100/300 UM/UIM. At-fault driver has 25/50 BI. Damages: $120,000</span><br><br>
+    <span class="label">Step 1:</span> At-fault BI pays: <span class="covered">$25,000</span> (per-person limit)<br>
+    <span class="label">Step 2:</span> Remaining: $120K - $25K = <span class="amount">$95,000</span><br>
+    <span class="label">Step 3:</span> UIM kicks in: $100K limit - $25K offset = $75K available. Pays: <span class="covered">$75,000</span><br><br>
+    <span class="total">Recovered: $100,000. Out-of-pocket: $20,000. Without UIM: out-of-pocket $95,000.</span>
+  </div>
+
+  <div class="callout callout-danger">
+    <div class="callout-icon">&#128680;</div>
+    <div>
+      <h4>Critical Rule: The Offset</h4>
+      <p>In Florida, UIM uses an <strong>offset method</strong>. UIM payout is reduced by whatever the at-fault driver's BI already paid. $100K UIM minus $25K already received = $75K available. Set UM/UIM limits HIGHER than what average drivers carry. If most carry 10/20, your 100/300 gives $90K-$280K effective coverage above theirs.</p>
+    </div>
+  </div>
+</div>
+
+<!-- SECTION 6 -->
+<div class="section" id="s6">
+  <div class="section-header">
+    <div class="section-icon" style="background:rgba(196,180,138,0.12); color:var(--accent-sand);">&#128218;</div>
+    <div>
+      <h2>6. Stacking vs. Non-Stacking UM/UIM</h2>
+      <p>One of the trickiest concepts in Florida auto insurance</p>
+    </div>
+  </div>
+
+  <p>When you have multiple vehicles on a single policy, you can choose <strong>stacked</strong> or <strong>non-stacked</strong> UM/UIM. This dramatically affects protection level.</p>
+
+  <div class="two-col">
+    <div style="background:rgba(138,154,114,0.06); padding:20px; border-radius:8px; border: 1px solid rgba(138,154,114,0.2);">
+      <h4 style="color:var(--accent-sage);">Stacked UM/UIM</h4>
+      <p>UM/UIM limit is <strong>multiplied</strong> by number of vehicles.</p>
+      <p style="margin-top:8px;"><strong>Example:</strong> 3 cars, each $100K UM/UIM = <strong>$300,000</strong> available.</p>
+      <p style="margin-top:8px; font-size:0.85em; color:var(--text-muted);">Costs more but provides significantly more protection. Applies per accident regardless of which vehicle you were driving.</p>
+    </div>
+    <div style="background:rgba(184,92,60,0.06); padding:20px; border-radius:8px; border: 1px solid rgba(184,92,60,0.2);">
+      <h4 style="color:var(--accent-rust);">Non-Stacked UM/UIM</h4>
+      <p>UM/UIM limit is the <strong>single-vehicle amount</strong> regardless of how many cars.</p>
+      <p style="margin-top:8px;"><strong>Example:</strong> 3 cars, each $100K UM/UIM = <strong>$100,000</strong> (no multiplication).</p>
+      <p style="margin-top:8px; font-size:0.85em; color:var(--text-muted);">Cheaper premium. Most insurers default to non-stacked. Client must specifically request and sign for stacked.</p>
+    </div>
+  </div>
+
+  <div class="callout callout-warning">
+    <div class="callout-icon">&#9888;</div>
+    <div>
+      <h4>A $200,000 Difference</h4>
+      <p>Family with 3 vehicles and 100/300 UM/UIM: $100K per person non-stacked vs. $300K stacked. In a serious accident with permanent disability, that $200K difference could mean covering rehabilitation vs. running out in the first year. Florida law requires insurers to <strong>offer</strong> stacking; client must <strong>sign a written rejection</strong> to waive it.</p>
+    </div>
+  </div>
+</div>
+
+<!-- SECTION 7 -->
+<div class="section" id="s7">
+  <div class="section-header">
+    <div class="section-icon" style="background:rgba(122,139,142,0.12); color:var(--accent-stone);">&#128176;</div>
+    <div>
+      <h2>7. The Claim Payout Waterfall</h2>
+      <p>When an accident happens, which coverage pays in what order?</p>
+    </div>
+  </div>
+
+  <h3 style="margin:0 0 12px; color:var(--accent-sand); font-family:'Space Grotesk',sans-serif; font-size:1.05em;">For Medical Bills & Injury:</h3>
+  <div class="flow">
+    <div class="flow-step"><div class="step-icon">1</div><div class="step-label">PIP First<br><span style="font-weight:400;">80% medical, $10K</span></div></div>
+    <div class="flow-arrow">&#10132;</div>
+    <div class="flow-step"><div class="step-icon">2</div><div class="step-label">MedPay Fills Gaps<br><span style="font-weight:400;">20% copay + ded</span></div></div>
+    <div class="flow-arrow">&#10132;</div>
+    <div class="flow-step"><div class="step-icon">3</div><div class="step-label">At-Fault BI<br><span style="font-weight:400;">Their liability</span></div></div>
+    <div class="flow-arrow">&#10132;</div>
+    <div class="flow-step"><div class="step-icon">4</div><div class="step-label">Your UM/UIM<br><span style="font-weight:400;">If BI insufficient</span></div></div>
+    <div class="flow-arrow">&#10132;</div>
+    <div class="flow-step"><div class="step-icon">5</div><div class="step-label">Umbrella<br><span style="font-weight:400;">$1M+ final layer</span></div></div>
+  </div>
+
+  <h3 style="margin:22px 0 12px; color:var(--accent-sand); font-family:'Space Grotesk',sans-serif; font-size:1.05em;">For Vehicle Damage:</h3>
+  <div class="flow">
+    <div class="flow-step"><div class="step-icon">&#128663;</div><div class="step-label">At-Fault PD<br><span style="font-weight:400;">Their PD liability</span></div></div>
+    <div class="flow-arrow">OR</div>
+    <div class="flow-step"><div class="step-icon">&#128296;</div><div class="step-label">Your Collision<br><span style="font-weight:400;">Pay deductible, subrogate</span></div></div>
+    <div class="flow-arrow">+</div>
+    <div class="flow-step"><div class="step-icon">&#128178;</div><div class="step-label">Gap Insurance<br><span style="font-weight:400;">If totaled & underwater</span></div></div>
+  </div>
+</div>
+
+<!-- SECTION 8: CASES -->
+<div class="separator" id="s8"><span>12 Gray-Zone Scenarios</span></div>
+
+<div class="section">
+  <div class="section-header">
+    <div class="section-icon" style="background:rgba(138,112,144,0.12); color:var(--accent-plum);">&#128270;</div>
+    <div>
+      <h2>8. Tricky Gray-Zone Cases & Real Scenarios</h2>
+      <p>The situations that trip up even experienced agents</p>
+    </div>
+  </div>
+
+  <p style="margin-bottom:14px;">These 12 scenarios cover the trickiest situations: where coverages overlap, where they have gaps, and where the outcome depends on nuances most people don't understand.</p>
+
+  <!-- CASE 1 -->
+  <div class="case-box">
+    <div class="case-header">
+      <div class="case-number">1</div>
+      <h3>PIP Exhausted + No MedPay + Uninsured Driver</h3>
+      <div class="case-tag">COVERAGE GAP</div>
+    </div>
+    <div class="case-body">
+      <h4>Situation</h4>
+      <p>Maria has FL minimum (10/20/10, $10K PIP, NO MedPay, NO UM/UIM). Hit by uninsured driver. Broken collarbone, herniated disc. $45,000 medical, $9,600 lost wages, $60,000 pain & suffering.</p>
+      <div class="math-box">
+        <span class="label">Medical:</span> <span class="amount">$45,000</span> | <span class="label">Lost wages:</span> <span class="amount">$9,600</span> | <span class="label">Pain & suffering:</span> <span class="amount">$60,000</span><br>
+        <span class="total">Total: $114,600</span><br><br>
+        <span class="label">PIP pays:</span> <span class="covered">$10,000</span> (80% medical, capped at limit)<br>
+        <span class="label">Everything else:</span> <span class="oop">$0</span> (no MedPay, no UM/UIM, uninsured driver)<br>
+        <span class="total">Recovered: $10,000. Maria owes: $104,600 out of pocket.</span>
+      </div>
+      <div class="outcome outcome-denied">
+        <div class="outcome-icon">&#128680;</div>
+        <div>
+          <h5>The Painful Lesson</h5>
+          <p>If Maria had UM/UIM 100/300 (~$50-$150/yr extra) and MedPay $5K (~$20-$40/yr), she'd have recovered ~$105,000+ instead of $10,000. Extra annual cost: ~$70-$190.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CASE 2 -->
+  <div class="case-box">
+    <div class="case-header">
+      <div class="case-number">2</div>
+      <h3>PIP + MedPay + UM Working Together Perfectly</h3>
+      <div class="case-tag">OPTIMAL STACKING</div>
+    </div>
+    <div class="case-body">
+      <h4>Situation</h4>
+      <p>Carlos has BI 100/300, PD $100K, PIP $10K ($0 ded), MedPay $10K, UM/UIM 100/300, Collision ($500 ded). Rear-ended by underinsured driver with 10/20 BI. Damages: $38K medical + $12K wages + $40K pain & suffering = $90,000.</p>
+      <div class="math-box">
+        <span class="label">PIP (immediate, no-fault):</span> <span class="covered">~$10,000</span> (80% medical + wages, capped)<br>
+        <span class="label">MedPay (fills PIP gaps):</span> <span class="covered">$10,000</span> (20% copay + excess)<br>
+        <span class="label">At-fault BI (10/20):</span> <span class="covered">$10,000</span> (per-person limit)<br>
+        <span class="label">UIM ($100K - $10K offset):</span> <span class="covered">$60,000</span> (remaining damages)<br>
+        <span class="total">Recovered: $90,000. Carlos owes: $0.</span>
+      </div>
+      <div class="outcome outcome-covered">
+        <div class="outcome-icon">&#9989;</div>
+        <div>
+          <h5>Perfect Coverage Stacking</h5>
+          <p>Every layer did its job. PIP covered immediate needs. MedPay filled the 20% gaps. At-fault BI contributed what it could. UIM covered the rest including pain and suffering. Zero out-of-pocket despite being hit by a minimally-insured driver.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CASE 3 -->
+  <div class="case-box">
+    <div class="case-header">
+      <div class="case-number">3</div>
+      <h3>The 14-Day PIP Trap: Client Waits Too Long</h3>
+      <div class="case-tag">GRAY ZONE</div>
+    </div>
+    <div class="case-body">
+      <h4>Situation</h4>
+      <p>David is in a minor rear-end. Feels neck stiffness but skips the doctor. Day 18: pain worsens. MRI reveals two herniated discs, $35,000 treatment needed.</p>
+      <h4>The Problem</h4>
+      <p>Because David didn't seek treatment within 14 days, PIP is reduced from $10,000 to $2,500 and restricted to non-emergency care.</p>
+      <div class="math-box">
+        <span class="label">Within 14 days:</span> PIP = <span class="covered">$10,000</span><br>
+        <span class="label">David waited 18 days:</span> PIP = <span class="oop">$2,500</span><br>
+        <span class="label">Lost benefit:</span> <span class="oop">$7,500</span>
+      </div>
+      <div class="outcome outcome-gray">
+        <div class="outcome-icon">&#128276;</div>
+        <div>
+          <h5>The Gray Zone</h5>
+          <p>Disputes often center on what constitutes an "emergency medical condition" (EMC). If the doctor classified the herniated discs as EMC, David gets full $10K even past 14 days. MedPay is NOT subject to the 14-day rule. Always tell clients: see a doctor within 14 days, period.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CASE 4 -->
+  <div class="case-box">
+    <div class="case-header">
+      <div class="case-number">4</div>
+      <h3>Hit-and-Run: Does UM Cover the Vehicle?</h3>
+      <div class="case-tag">TRICKY LIMITATION</div>
+    </div>
+    <div class="case-body">
+      <h4>Situation</h4>
+      <p>Sofia is sideswiped on I-95 by a truck that speeds off. $8,000 car damage, bruised shoulder. She has UM/UIM 100/300, Collision ($1K ded), no UMPD.</p>
+      <div class="math-box">
+        <span class="label">Bodily injury ($2,500 treatment):</span><br>
+        PIP: <span class="covered">$2,000 (80%)</span> | UM: <span class="covered">Pain & suffering (unidentified = uninsured)</span><br><br>
+        <span class="label">Vehicle damage ($8,000):</span><br>
+        UM: <span class="oop">Does NOT cover property damage</span><br>
+        UMPD: <span class="oop">Not purchased</span><br>
+        Collision: <span class="covered">$7,000 ($8K minus $1K deductible)</span>
+      </div>
+      <div class="outcome outcome-partial">
+        <div class="outcome-icon">&#9888;</div>
+        <div>
+          <h5>The Tricky Part</h5>
+          <p>UM covers bodily injury only, NOT vehicle damage. For hit-and-run vehicle damage, you need Collision or UMPD. In Florida, UMPD is limited to $25K and may require physical contact (some exclude "phantom vehicle" claims). Collision pays regardless.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CASE 5 -->
+  <div class="case-box">
+    <div class="case-header">
+      <div class="case-number">5</div>
+      <h3>Friend Borrows Your Car and Crashes</h3>
+      <div class="case-tag">GRAY ZONE</div>
+    </div>
+    <div class="case-body">
+      <h4>Situation</h4>
+      <p>Rosa lends her car to Miguel. He runs a stop sign, $85,000 in combined injuries to other drivers. Rosa has 50/100 BI. Miguel has 25/50 BI.</p>
+      <div class="math-box">
+        <span class="label">Rule: Insurance follows the CAR first, then the DRIVER.</span><br><br>
+        <span class="label">Step 1 - Rosa's policy (vehicle owner) = PRIMARY:</span> <span class="covered">Up to $100K per accident</span><br>
+        <span class="label">Step 2 - If exhausted, Miguel's policy = EXCESS:</span> Additional coverage<br>
+        <span class="label">$85K total damages:</span> Rosa's policy covers it fully.<br>
+        <span class="total">Miguel's policy not tapped. BUT Rosa's premium may increase at renewal.</span>
+      </div>
+      <div class="outcome outcome-gray">
+        <div class="outcome-icon">&#128276;</div>
+        <div>
+          <h5>Gray Zones</h5>
+          <p>If Rosa didn't give explicit permission, insurer might deny. Some policies have "step-down" clauses reducing coverage for non-listed drivers. If damages exceeded Rosa's limits, claimants could pursue both Miguel and Rosa personally. Rosa's insurer may non-renew.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CASE 6 -->
+  <div class="case-box">
+    <div class="case-header">
+      <div class="case-number">6</div>
+      <h3>Uber Driver in "Period 1": The Coverage Gap</h3>
+      <div class="case-tag">RIDESHARE GAP</div>
+    </div>
+    <div class="case-body">
+      <h4>Situation</h4>
+      <p>James drives Uber part-time. Personal auto (no rideshare endorsement). App ON, waiting for request. Rear-ends another car. $12,000 injuries.</p>
+      <div class="table-wrap">
+        <table>
+          <tr><th>Period</th><th>Status</th><th>Personal Auto</th><th>Uber's Insurance</th></tr>
+          <tr><td><strong>0</strong></td><td>App OFF</td><td><span class="tag tag-pays">Full</span></td><td><span class="tag tag-no">None</span></td></tr>
+          <tr><td><strong>1</strong></td><td>App ON, waiting</td><td><span class="tag tag-no">Likely denied*</span></td><td><span class="tag tag-maybe">Limited: 50/100/25 only</span></td></tr>
+          <tr><td><strong>2</strong></td><td>Ride accepted, en route</td><td><span class="tag tag-no">Denied</span></td><td><span class="tag tag-pays">$1M + contingent collision</span></td></tr>
+          <tr><td><strong>3</strong></td><td>Passenger in car</td><td><span class="tag tag-no">Denied</span></td><td><span class="tag tag-pays">$1M + contingent collision</span></td></tr>
+        </table>
+      </div>
+      <div class="outcome outcome-denied">
+        <div class="outcome-icon">&#128680;</div>
+        <div>
+          <h5>The Gap</h5>
+          <p>Personal insurer denies (commercial use). Uber's Period 1 covers the other driver's $12K injury (50/100/25), but James's OWN vehicle ($6K damage)? Not covered. With a rideshare endorsement (~$15-$30/month), continuous coverage through all periods.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CASE 7 -->
+  <div class="case-box">
+    <div class="case-header">
+      <div class="case-number">7</div>
+      <h3>Total Loss + Negative Equity: Gap Insurance Lifesaver</h3>
+      <div class="case-tag">FINANCIAL GAP</div>
+    </div>
+    <div class="case-body">
+      <h4>Situation</h4>
+      <p>Angela bought $35K car with 72-month loan, no down payment. After 18 months, totaled in flood (Comprehensive). Owes $29K. ACV payout: $22K.</p>
+      <div class="math-box">
+        <span class="label">Loan balance:</span> <span class="amount">$29,000</span> | <span class="label">ACV payout:</span> <span class="covered">$22,000</span><br>
+        <span class="label">Gap:</span> <span class="oop">$7,000</span><br><br>
+        <span class="label">WITH Gap Insurance:</span> Gap pays <span class="covered">$7,000</span>. Angela owes: $0.<br>
+        <span class="label">WITHOUT:</span> Angela owes <span class="oop">$7,000</span> on a car she no longer has, PLUS needs a new car.
+      </div>
+      <div class="outcome outcome-covered">
+        <div class="outcome-icon">&#128161;</div>
+        <div>
+          <h5>When to Recommend</h5>
+          <p>Loan &gt;48 months, little/no down payment, fast-depreciating vehicle, or rolled negative equity from previous loan. Cost: $20-$40/year through insurer (much cheaper than dealer).</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CASE 8 -->
+  <div class="case-box">
+    <div class="case-header">
+      <div class="case-number">8</div>
+      <h3>Stacked vs. Non-Stacked: Same Accident, $200K Difference</h3>
+      <div class="case-tag">STACKING IMPACT</div>
+    </div>
+    <div class="case-body">
+      <h4>Situation</h4>
+      <p>Rodriguez family: 3 vehicles, 100/300 UM/UIM. Mrs. Rodriguez T-boned by uninsured driver. Traumatic brain injury. Total damages: $400,000.</p>
+      <div class="math-box">
+        <span class="label">STACKED:</span> 3 x $100K = <span class="covered">$300,000</span> UM + <span class="covered">$10K</span> PIP = <span class="covered">$310,000</span> recovered. OOP: <span class="oop">$90,000</span><br><br>
+        <span class="label">NON-STACKED:</span> <span class="amount">$100,000</span> UM + <span class="covered">$10K</span> PIP = <span class="amount">$110,000</span> recovered. OOP: <span class="oop">$290,000</span><br><br>
+        <span class="total">Difference: $200,000 more recovery with stacking.</span>
+      </div>
+      <div class="outcome outcome-gray">
+        <div class="outcome-icon">&#128276;</div>
+        <div>
+          <h5>Gray Zone</h5>
+          <p>Cost difference: ~$200-$600/year. Many agents default to non-stacked. Florida law requires signed rejection form. If insurer can't produce signed rejection, coverage may be deemed stacked by default&mdash;frequent litigation issue.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CASE 9 -->
+  <div class="case-box">
+    <div class="case-header">
+      <div class="case-number">9</div>
+      <h3>At-Fault Accident: Who Pays for YOUR Injuries?</h3>
+      <div class="case-tag">COMMON CONFUSION</div>
+    </div>
+    <div class="case-body">
+      <h4>Situation</h4>
+      <p>Kevin falls asleep, hits a tree. Has BI 100/300, PIP $10K, MedPay $5K, UM/UIM 100/300. $55K medical + $30K lost wages.</p>
+      <div class="math-box">
+        <span class="label">Kevin's BI:</span> <span class="oop">$0 for Kevin. BI only pays OTHER people.</span><br>
+        <span class="label">Kevin's UM/UIM:</span> <span class="oop">$0. No uninsured driver involved.</span><br>
+        <span class="label">Kevin's PIP:</span> <span class="covered">$10,000</span><br>
+        <span class="label">Kevin's MedPay:</span> <span class="covered">$5,000</span><br>
+        <span class="label">Health insurance:</span> <span class="covered">Covers remaining medical</span><br>
+        <span class="total">At-fault single-vehicle: only PIP + MedPay + health insurance cover the driver.</span>
+      </div>
+      <div class="outcome outcome-partial">
+        <div class="outcome-icon">&#9888;</div>
+        <div>
+          <h5>Why This Surprises People</h5>
+          <p>Clients with 100/300 BI and 100/300 UM/UIM assume they have $200K+ medical protection. Those coverages don't protect the at-fault driver's own body. BI protects others. UM/UIM requires someone ELSE at fault. For at-fault injuries: PIP + MedPay + health insurance only. This is why strong health insurance and MedPay matter.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CASE 10 -->
+  <div class="case-box">
+    <div class="case-header">
+      <div class="case-number">10</div>
+      <h3>Comparative Negligence: Both Drivers Partially at Fault</h3>
+      <div class="case-tag">GRAY ZONE</div>
+    </div>
+    <div class="case-body">
+      <h4>Situation</h4>
+      <p>Lisa speeds (10 over). Tom runs a stop sign, hits her. Jury: Lisa 30% at fault, Tom 70%. Lisa's damages: $100K. Tom's: $40K. Lisa has 100/300 BI, UM/UIM 100/300. Tom has 25/50 BI only.</p>
+      <div class="math-box">
+        <span class="label">Lisa's recovery (30% at fault, under 51% bar):</span><br>
+        $100K x 70% = <span class="amount">$70,000</span> recoverable<br>
+        Tom's BI: <span class="covered">$25,000</span> | Lisa's UIM: <span class="covered">$45,000</span> | PIP: <span class="covered">$10,000</span><br><br>
+        <span class="label">Tom's recovery (70% at fault, OVER 51% bar):</span><br>
+        Post-2023 FL reform: <span class="oop">$0 recovery</span> (would have been $12K pre-reform)<br><br>
+        <span class="total">Lisa: $80K of $100K. Tom: $0 of $40K.</span>
+      </div>
+      <div class="outcome outcome-gray">
+        <div class="outcome-icon">&#128276;</div>
+        <div>
+          <h5>Florida's 2023 Tort Reform</h5>
+          <p>Florida switched from pure comparative negligence (recover even if 99% at fault) to modified with a 51% bar (51%+ at fault = nothing). A few percentage points of fault can mean $70K recovery vs. $0. This affects UM/UIM claims too&mdash;insurers argue comparative fault to reduce payouts.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CASE 11 -->
+  <div class="case-box">
+    <div class="case-header">
+      <div class="case-number">11</div>
+      <h3>Pedestrian Hit by a Car: Whose PIP Applies?</h3>
+      <div class="case-tag">GRAY ZONE</div>
+    </div>
+    <div class="case-body">
+      <h4>Situation</h4>
+      <p>Ana is walking in a crosswalk when hit by a red-light runner. Ana owns a car with PIP $10K, MedPay $5K, UM/UIM 100/300. Driver has 25/50 BI. Ana's injuries: $60K medical + $25K pain & suffering.</p>
+      <div class="math-box">
+        <span class="label">Ana's own PIP:</span> <span class="covered">$10,000</span> (covers you as pedestrian too!)<br>
+        <span class="label">Ana's MedPay:</span> <span class="covered">$5,000</span> (also covers pedestrians)<br>
+        <span class="label">Driver's BI:</span> <span class="covered">$25,000</span><br>
+        <span class="label">Ana's UIM:</span> $100K - $25K offset = <span class="covered">$45,000</span><br>
+        <span class="total">Recovered: $85,000 of $85,000. Fully covered.</span>
+      </div>
+      <div class="outcome outcome-gray">
+        <div class="outcome-icon">&#128276;</div>
+        <div>
+          <h5>What if Ana Didn't Own a Car?</h5>
+          <p>Without her own auto policy: only the at-fault driver's $25K BI against $85K damages. This is why non-drivers should consider Non-Owner auto insurance for PIP and UM/UIM protection, and why household members should be listed on the auto policy.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CASE 12 -->
+  <div class="case-box">
+    <div class="case-header">
+      <div class="case-number">12</div>
+      <h3>Excluded Driver Causes an Accident</h3>
+      <div class="case-tag">POLICY VIOLATION</div>
+    </div>
+    <div class="case-body">
+      <h4>Situation</h4>
+      <p>Chen family excluded 19-year-old son Derek to save $2,400/yr (two tickets + at-fault accident). Derek takes the car while parents are out, causes $120K in injuries.</p>
+      <div class="math-box">
+        <span class="label">Chen BI Liability:</span> <span class="oop">DENIED. Derek is excluded. Zero coverage.</span><br>
+        <span class="label">Chen Collision:</span> <span class="oop">DENIED. Same exclusion.</span><br>
+        <span class="label">Derek's own policy:</span> <span class="oop">None.</span><br>
+        <span class="total">Chen family + Derek personally liable for $120,000+ with NO insurance.</span>
+      </div>
+      <div class="outcome outcome-denied">
+        <div class="outcome-icon">&#128680;</div>
+        <div>
+          <h5>Devastating Consequence</h5>
+          <p>Named driver exclusions are legally enforceable in Florida. $2,400/yr saved could become a $120K+ judgment, wage garnishment, and asset seizure. When a client wants to exclude a household member who has physical access to vehicles, explain this risk in writing and document it.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SECTION 9 -->
+<div class="section" id="s9">
+  <div class="section-header">
+    <div class="section-icon" style="background:rgba(184,92,60,0.12); color:var(--accent-rust);">&#9888;</div>
+    <div>
+      <h2>9. Common Mistakes Agents Make</h2>
+      <p>Avoid these pitfalls when advising clients</p>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <tr><th style="width:32%;">Mistake</th><th>Why It's a Problem</th><th style="width:28%;">Do This Instead</th></tr>
+      <tr><td>Defaulting to non-stacked UM/UIM</td><td>Client misses hundreds of thousands in potential coverage</td><td>Present both options with dollar amounts. Let client decide.</td></tr>
+      <tr><td>Not recommending MedPay</td><td>PIP only covers 80%, caps at $10K. MedPay fills the gap.</td><td>Position MedPay as PIP's essential companion. Costs $2-$5/mo.</td></tr>
+      <tr><td>Setting UM/UIM lower than BI</td><td>Protecting others more than yourself</td><td>UM/UIM should match or exceed BI. Protect yourself at least as much.</td></tr>
+      <tr><td>Not asking about rideshare/delivery</td><td>Personal policy denies during commercial use</td><td>Ask at quoting: "Drive for Uber, Lyft, DoorDash?" Add endorsement if yes.</td></tr>
+      <tr><td>Ignoring Gap Insurance for financed</td><td>Stuck paying thousands on a car they don't have</td><td>Recommend for loans >48 months or <10% down. $20-$40/year.</td></tr>
+      <tr><td>Not explaining the 14-day PIP rule</td><td>Client loses $7,500 in PIP benefits</td><td>Include in welcome packet. Remind during every accident call.</td></tr>
+    </table>
+  </div>
+</div>
+
+<!-- SECTION 10 -->
+<div class="section" id="s10">
+  <div class="section-header">
+    <div class="section-icon" style="background:rgba(138,154,114,0.12); color:var(--accent-sage);">&#128203;</div>
+    <div>
+      <h2>10. Quick-Reference Cheat Sheets</h2>
+      <p>Print these and keep them at your desk</p>
+    </div>
+  </div>
+
+  <h3 style="margin:0 0 12px; color:var(--accent-sand); font-family:'Space Grotesk',sans-serif; font-size:1.05em;">"Which Coverage Pays for What?" Quick Reference</h3>
+
+  <div class="table-wrap">
+    <table>
+      <tr><th>Situation</th><th>Coverages That Pay</th><th>Coverages That Do NOT Pay</th></tr>
+      <tr><td>You're at fault, other driver injured</td><td>Your <strong>BI Liability</strong></td><td>PIP, MedPay, UM/UIM (don't pay for others)</td></tr>
+      <tr><td>You're at fault, YOUR injuries</td><td><strong>PIP</strong> + <strong>MedPay</strong> + Health Insurance</td><td>Your BI, Your UM/UIM</td></tr>
+      <tr><td>Other driver at fault, YOUR injuries</td><td><strong>PIP</strong> + <strong>MedPay</strong> + Their <strong>BI</strong> + Your <strong>UM/UIM</strong></td><td>Your BI</td></tr>
+      <tr><td>Hit by uninsured driver</td><td><strong>PIP</strong> + <strong>MedPay</strong> + Your <strong>UM</strong></td><td>Their BI (none exists)</td></tr>
+      <tr><td>Your car damaged, you at fault</td><td>Your <strong>Collision</strong> (minus ded)</td><td>Their PD, Your UM</td></tr>
+      <tr><td>Your car damaged, other at fault</td><td>Their <strong>PD</strong> OR Your <strong>Collision</strong></td><td>UM/UIM (BI only in FL)</td></tr>
+      <tr><td>Car stolen</td><td>Your <strong>Comprehensive</strong></td><td>Collision</td></tr>
+      <tr><td>Totaled, owe more than ACV</td><td><strong>Collision/Comp</strong> (ACV) + <strong>Gap</strong> (difference)</td><td>Standard only pays ACV</td></tr>
+      <tr><td>Hit as a pedestrian</td><td>Your <strong>PIP</strong> + <strong>MedPay</strong> + Driver's <strong>BI</strong> + Your <strong>UM/UIM</strong></td><td>&mdash;</td></tr>
+    </table>
+  </div>
+
+  <h3 style="margin:22px 0 12px; color:var(--accent-sand); font-family:'Space Grotesk',sans-serif; font-size:1.05em;">Florida Auto: Minimums vs. Recommended</h3>
+
+  <div class="table-wrap">
+    <table>
+      <tr><th>Coverage</th><th>FL Minimum</th><th>Recommended</th><th>Best Protection</th></tr>
+      <tr><td>Bodily Injury (BI)</td><td>10/20</td><td>50/100</td><td>100/300 + Umbrella</td></tr>
+      <tr><td>Property Damage (PD)</td><td>$10,000</td><td>$50,000</td><td>$100,000</td></tr>
+      <tr><td>PIP</td><td>$10,000</td><td>$10,000</td><td>$10,000 (FL max)</td></tr>
+      <tr><td>MedPay</td><td>Not required</td><td>$5,000</td><td>$10,000</td></tr>
+      <tr><td>UM/UIM</td><td>Not required</td><td>50/100</td><td>100/300 Stacked</td></tr>
+      <tr><td>Collision Ded.</td><td>N/A</td><td>$500</td><td>$250-$500</td></tr>
+      <tr><td>Comp Ded.</td><td>N/A</td><td>$500</td><td>$100-$250</td></tr>
+    </table>
+  </div>
+
+  <div class="callout callout-success" style="margin-top:18px;">
+    <div class="callout-icon">&#128161;</div>
+    <div>
+      <h4>The Golden Rule of Auto Insurance</h4>
+      <p>Every coverage addresses a different risk. PIP handles immediate medical (fast, no-fault). MedPay fills PIP's percentage gaps. BI protects others you injure. UM/UIM protects you when others fail to carry adequate insurance. Collision and Comprehensive protect your vehicle. Gap protects your loan. Umbrella sits on top as the final safety net. The client who understands this layered approach will always make better coverage decisions.</p>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<div class="footer">
+  <p><strong>Limitless Insurance Group</strong> &mdash; Auto Insurance Deep Dive Training Guide</p>
+  <p style="margin-top:4px;">P&C Department &middot; March 2026 &middot; Internal training &middot; <a href="pc-insurance-guide.html">&larr; P&C Comprehensive Guide</a></p>
+</div>
+
+</div>
+</body>
+</html>
